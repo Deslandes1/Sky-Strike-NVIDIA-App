@@ -8,7 +8,7 @@
     :root {
       --nv-green: #76b900;
       --nv-green-bright: #9be800;
-      --nv-panel: rgba(10, 14, 10, 0.78);
+      --nv-panel: rgba(10, 14, 10, 0.82);
       --nv-border: rgba(118, 185, 0, 0.45);
       --nv-text: #e8f5dc;
     }
@@ -25,8 +25,22 @@
       height: 100%;
       background: #050705;
       color: var(--nv-text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       overflow: hidden;
+    }
+
+    /* Subtle carbon fiber texture layer */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(118, 185, 0, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(118, 185, 0, 0.04) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      z-index: 2;
     }
 
     #gameCanvas {
@@ -34,7 +48,8 @@
       width: 100vw;
       height: 100vh;
       cursor: crosshair;
-      background: radial-gradient(circle at 50% 35%, #0d170b 0%, #060906 55%, #020302 100%);
+      touch-action: none;
+      background: radial-gradient(circle at 50% 35%, #0e1a0c 0%, #060906 58%, #020302 100%);
     }
 
     /* NVIDIA App Telemetry Overlay */
@@ -49,6 +64,7 @@
       pointer-events: none;
       gap: 12px;
       z-index: 10;
+      flex-wrap: wrap;
     }
 
     .nv-card {
@@ -57,8 +73,8 @@
       border-left: 4px solid var(--nv-green);
       backdrop-filter: blur(8px);
       padding: 10px 14px;
-      border-radius: 4px;
-      box-shadow: 0 0 24px rgba(118, 185, 0, 0.12);
+      border-radius: 6px;
+      box-shadow: 0 0 24px rgba(118, 185, 0, 0.14);
     }
 
     .nv-brand {
@@ -119,14 +135,17 @@
       pointer-events: none;
       z-index: 10;
       font-size: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .bar-wrap {
       width: 240px;
+      max-width: 65vw;
       height: 10px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--nv-border);
-      border-radius: 2px;
+      border-radius: 3px;
       overflow: hidden;
       margin-top: 5px;
     }
@@ -142,7 +161,7 @@
       background: var(--nv-panel);
       border: 1px solid var(--nv-border);
       padding: 8px 12px;
-      border-radius: 4px;
+      border-radius: 6px;
       color: #cde3bc;
     }
 
@@ -150,7 +169,7 @@
       background: rgba(118, 185, 0, 0.18);
       border: 1px solid var(--nv-border);
       padding: 1px 6px;
-      border-radius: 3px;
+      border-radius: 4px;
       color: var(--nv-green-bright);
       font-size: 11px;
     }
@@ -164,6 +183,7 @@
       background: rgba(3, 6, 3, 0.78);
       backdrop-filter: blur(6px);
       z-index: 20;
+      padding: 16px;
     }
 
     .overlay.hidden {
@@ -171,12 +191,12 @@
     }
 
     .modal {
-      width: min(520px, 92vw);
+      width: min(520px, 94vw);
       background: var(--nv-panel);
       border: 1px solid var(--nv-green);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 28px;
-      box-shadow: 0 0 40px rgba(118, 185, 0, 0.2);
+      box-shadow: 0 0 40px rgba(118, 185, 0, 0.22);
       text-align: center;
     }
 
@@ -184,14 +204,14 @@
       font-size: 24px;
       letter-spacing: 0.08em;
       color: var(--nv-green-bright);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .modal p {
       font-size: 13px;
       color: #c8dfb8;
       line-height: 1.55;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .btn-row {
@@ -213,7 +233,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 11px 20px;
-      border-radius: 4px;
+      border-radius: 6px;
       transition: transform 0.08s ease, background 0.15s ease;
     }
 
@@ -246,7 +266,7 @@
       <div class="telemetry-grid">
         <span class="label">FPS</span><span class="val" id="fpsVal">60</span><span class="label">DLSS: ON</span>
         <span class="label">MISSILES</span><span class="val" id="missileVal">8</span><span class="label">AUDIO</span>
-        <span class="label">SPRITE</span><span class="val" id="spriteStatus">LOADING</span><span class="val" id="audioState">READY</span>
+        <span class="label">SPRITE</span><span class="val" id="spriteStatus">HUD-VEC</span><span class="val" id="audioState">READY</span>
       </div>
     </div>
   </div>
@@ -268,9 +288,9 @@
     <div class="modal">
       <h1>SKY STRIKE</h1>
       <p>
-        NVIDIA App Edition combat sortie. Evade enemy shotgun spreads and homing missile salvos,
-        suppress incoming squadrons with <strong>Backspace</strong> rifles, and lock targets with
-        <strong>Left Click</strong> missiles.
+        NVIDIA App Edition combat sortie. Evade enemy shotgun spreads and guided missile salvos,
+        suppress incoming squadrons with <strong>Backspace</strong> quad rifles, and lock targets with
+        <strong>Left Click</strong> homing missiles.
       </p>
       <div class="btn-row">
         <button id="startBtn">Launch Sortie</button>
@@ -311,18 +331,17 @@
       const restartBtn = document.getElementById("restartBtn");
       const muteBtn = document.getElementById("muteBtn");
 
-      // Resize canvas
+      const W = () => window.innerWidth;
+      const H = () => window.innerHeight;
+
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
+        canvas.width = Math.floor(W() * dpr);
+        canvas.height = Math.floor(H() * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener("resize", resize);
       resize();
-
-      const W = () => window.innerWidth;
-      const H = () => window.innerHeight;
 
       // ============================================================
       // Web Audio Synthesizer (Flying hum + Rifle + Shotgun + Missile)
@@ -336,28 +355,32 @@
 
         function init() {
           if (ctxAudio) return;
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          ctxAudio = new AudioCtx();
-          masterGain = ctxAudio.createGain();
-          masterGain.gain.value = muted ? 0 : 0.35;
-          masterGain.connect(ctxAudio.destination);
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            ctxAudio = new AudioCtx();
+            masterGain = ctxAudio.createGain();
+            masterGain.gain.value = muted ? 0 : 0.35;
+            masterGain.connect(ctxAudio.destination);
 
-          // Continuous fighter jet flight hum
-          engineOsc = ctxAudio.createOscillator();
-          engineOsc.type = "sawtooth";
-          engineOsc.frequency.value = 68;
+            engineOsc = ctxAudio.createOscillator();
+            engineOsc.type = "sawtooth";
+            engineOsc.frequency.value = 68;
 
-          const filter = ctxAudio.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.value = 210;
+            const filter = ctxAudio.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 210;
 
-          engineGain = ctxAudio.createGain();
-          engineGain.gain.value = 0.08;
+            engineGain = ctxAudio.createGain();
+            engineGain.gain.value = 0.08;
 
-          engineOsc.connect(filter);
-          filter.connect(engineGain);
-          engineGain.connect(masterGain);
-          engineOsc.start();
+            engineOsc.connect(filter);
+            filter.connect(engineGain);
+            engineGain.connect(masterGain);
+            engineOsc.start();
+            audioStateEl.textContent = muted ? "MUTED" : "ACTIVE";
+          } catch {
+            audioStateEl.textContent = "N/A";
+          }
         }
 
         function setMuted(m) {
@@ -399,7 +422,7 @@
         function playShotgun() {
           if (!ctxAudio || muted) return;
           const now = ctxAudio.currentTime;
-          const bufferSize = ctxAudio.sampleRate * 0.14;
+          const bufferSize = Math.floor(ctxAudio.sampleRate * 0.14);
           const buffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
@@ -463,7 +486,7 @@
       })();
 
       // ============================================================
-      // Load Uploaded Fighter Jet Sprite & Key Out Dark Background
+      // Optional External Sprite Fallback (keeps HUD vector if absent)
       // ============================================================
       let jetSpriteCanvas = null;
       let spriteLoaded = false;
@@ -471,13 +494,12 @@
       const spriteCandidates = [
         "./icon-512.png",
         "./icon-512.png.jpeg",
-        "./icon-512.jpg",
-        "./assets/icon-512.png"
+        "./icon-512.jpg"
       ];
 
       function tryLoadJetSprite(idx = 0) {
         if (idx >= spriteCandidates.length) {
-          spriteStatusEl.textContent = "VECTOR";
+          spriteStatusEl.textContent = "HUD-VEC";
           return;
         }
         const img = new Image();
@@ -491,8 +513,6 @@
             octx.drawImage(img, 0, 0);
             const data = octx.getImageData(0, 0, off.width, off.height);
             const px = data.data;
-
-            // Remove dark background while preserving neon-green jet & glow
             for (let i = 0; i < px.length; i += 4) {
               const r = px[i], g = px[i + 1], b = px[i + 2];
               const lum = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -506,9 +526,9 @@
             octx.putImageData(data, 0, 0);
             jetSpriteCanvas = off;
             spriteLoaded = true;
-            spriteStatusEl.textContent = "PNG OK";
+            spriteStatusEl.textContent = "PNG-OK";
           } catch {
-            spriteStatusEl.textContent = "VECTOR";
+            spriteStatusEl.textContent = "HUD-VEC";
           }
         };
         img.onerror = () => tryLoadJetSprite(idx + 1);
@@ -550,6 +570,16 @@
         }))
       };
 
+      function syncHud() {
+        scoreEl.textContent = state.score;
+        waveEl.textContent = state.wave;
+        killsEl.textContent = state.kills;
+        missileEl.textContent = state.missiles;
+        const hpPct = Math.max(0, Math.round((state.hp / state.maxHp) * 100));
+        hpBarEl.style.width = `${hpPct}%`;
+        hpTextEl.textContent = `${hpPct}%`;
+      }
+
       function resetGame() {
         state.running = true;
         state.score = 0;
@@ -570,16 +600,6 @@
         startOverlay.classList.add("hidden");
         gameOverOverlay.classList.add("hidden");
         syncHud();
-      }
-
-      function syncHud() {
-        scoreEl.textContent = state.score;
-        waveEl.textContent = state.wave;
-        killsEl.textContent = state.kills;
-        missileEl.textContent = state.missiles;
-        const hpPct = Math.max(0, Math.round((state.hp / state.maxHp) * 100));
-        hpBarEl.style.width = `${hpPct}%`;
-        hpTextEl.textContent = `${hpPct}%`;
       }
 
       // Input listeners
@@ -668,7 +688,7 @@
       function spawnEnemy() {
         const roll = Math.random();
         const type = roll < 0.45 ? "interceptor" : roll < 0.78 ? "shotgunner" : "bomber";
-        const x = 40 + Math.random() * (W() - 80);
+        const x = 40 + Math.random() * Math.max(40, W() - 80);
         const hpScale = 1 + (state.wave - 1) * 0.22;
 
         state.enemies.push({
@@ -689,7 +709,6 @@
         const baseAngle = Math.atan2(p.y - enemy.y, p.x - enemy.x);
 
         if (enemy.type === "shotgunner") {
-          // 5-pellet shotgun spread
           const spread = [-0.34, -0.17, 0, 0.17, 0.34];
           for (const a of spread) {
             state.enemyProjectiles.push({
@@ -705,7 +724,6 @@
           }
           AudioEngine.playShotgun();
         } else if (enemy.type === "bomber") {
-          // Twin homing/guided enemy missiles
           for (const side of [-1, 1]) {
             state.enemyProjectiles.push({
               kind: "missile",
@@ -776,7 +794,6 @@
       let fpsFrames = 0;
 
       function update(dt) {
-        // Scroll starfield / atmospheric streaks
         for (const s of state.stars) {
           s.y += s.speed * dt;
           if (s.y > H()) {
@@ -787,11 +804,9 @@
 
         if (!state.running) return;
 
-        // Wave progression
         state.wave = 1 + Math.floor(state.kills / 8);
         waveEl.textContent = state.wave;
 
-        // Missile regeneration
         if (state.missiles < state.maxMissiles) {
           state.missileRegenTimer += dt;
           if (state.missileRegenTimer >= 2.2) {
@@ -801,7 +816,6 @@
           }
         }
 
-        // Player movement (Arrow keys + WASD)
         const p = state.player;
         let mx = 0, my = 0;
         if (keys.has("ArrowLeft") || keys.has("KeyA")) mx -= 1;
@@ -821,22 +835,18 @@
 
         AudioEngine.updateEnginePitch(Math.min(1, Math.hypot(p.vx, p.vy) / 480));
 
-        // Backspace rifle fire
         state.rifleCooldown = Math.max(0, state.rifleCooldown - dt);
         if (keys.has("Backspace") && state.rifleCooldown <= 0) {
           fireRifles();
           state.rifleCooldown = 0.11;
         }
 
-        // Spawn enemies
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) {
           spawnEnemy();
-          const interval = Math.max(0.36, 1.28 - state.wave * 0.08);
-          state.spawnTimer = interval;
+          state.spawnTimer = Math.max(0.36, 1.28 - state.wave * 0.08);
         }
 
-        // Update bullets
         for (let i = state.bullets.length - 1; i >= 0; i--) {
           const b = state.bullets[i];
           b.x += b.vx * dt;
@@ -869,7 +879,6 @@
           }
         }
 
-        // Update player missiles (track nearest enemy or clicked target)
         for (let i = state.missilesList.length - 1; i >= 0; i--) {
           const m = state.missilesList[i];
           let targetX = m.tx, targetY = m.ty;
@@ -922,7 +931,6 @@
           }
         }
 
-        // Update enemies
         for (let i = state.enemies.length - 1; i >= 0; i--) {
           const e = state.enemies[i];
           e.x += e.vx * dt;
@@ -947,7 +955,6 @@
           }
         }
 
-        // Update enemy projectiles
         for (let i = state.enemyProjectiles.length - 1; i >= 0; i--) {
           const ep = state.enemyProjectiles[i];
           if (ep.kind === "missile") {
@@ -976,7 +983,6 @@
           }
         }
 
-        // Particles
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const pt = state.particles[i];
           pt.x += pt.vx * dt;
@@ -996,35 +1002,59 @@
         }
 
         // Thruster glow
-        const grad = ctx.createRadialGradient(0, 34, 2, 0, 36, 26);
-        grad.addColorStop(0, "rgba(155, 232, 0, 0.9)");
+        const grad = ctx.createRadialGradient(0, 34, 2, 0, 36, 28);
+        grad.addColorStop(0, "rgba(155, 232, 0, 0.92)");
         grad.addColorStop(1, "rgba(118, 185, 0, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(0, 34, 26, 0, Math.PI * 2);
+        ctx.arc(0, 34, 28, 0, Math.PI * 2);
         ctx.fill();
 
         if (spriteLoaded && jetSpriteCanvas) {
           const size = 96;
           ctx.drawImage(jetSpriteCanvas, -size / 2, -size / 2, size, size);
         } else {
-          // Vector fallback matching the uploaded silhouette
-          ctx.strokeStyle = "#9be800";
-          ctx.fillStyle = "#162014";
-          ctx.lineWidth = 2.2;
+          // Subtle HUD reticle ring behind the fighter jet
+          ctx.strokeStyle = "rgba(118, 185, 0, 0.25)";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(0, -40);
-          ctx.lineTo(12, -12);
-          ctx.lineTo(42, 12);
-          ctx.lineTo(18, 20);
-          ctx.lineTo(24, 38);
-          ctx.lineTo(0, 28);
-          ctx.lineTo(-24, 38);
-          ctx.lineTo(-18, 20);
-          ctx.lineTo(-42, 12);
-          ctx.lineTo(-12, -12);
+          ctx.arc(0, 2, 46, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Neon-green fighter jet emblem matching HUD silhouette
+          ctx.strokeStyle = "#9be800";
+          ctx.fillStyle = "#142012";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, -44);
+          ctx.lineTo(9, -22);
+          ctx.lineTo(18, -12);
+          ctx.lineTo(12, -2);
+          ctx.lineTo(46, 14);
+          ctx.lineTo(44, 22);
+          ctx.lineTo(18, 18);
+          ctx.lineTo(26, 38);
+          ctx.lineTo(11, 32);
+          ctx.lineTo(7, 42);
+          ctx.lineTo(0, 33);
+          ctx.lineTo(-7, 42);
+          ctx.lineTo(-11, 32);
+          ctx.lineTo(-26, 38);
+          ctx.lineTo(-18, 18);
+          ctx.lineTo(-44, 22);
+          ctx.lineTo(-46, 14);
+          ctx.lineTo(-12, -2);
+          ctx.lineTo(-18, -12);
+          ctx.lineTo(-9, -22);
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+
+          // Cockpit canopy accent
+          ctx.strokeStyle = "#b8ff3b";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(0, -14, 5.5, 11, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
@@ -1041,13 +1071,11 @@
 
         ctx.clearRect(-20, -20, W() + 40, H() + 40);
 
-        // Starfield
         for (const s of state.stars) {
           ctx.fillStyle = `rgba(165, 224, 90, ${s.alpha})`;
           ctx.fillRect(s.x, s.y, s.size, s.size * 2.2);
         }
 
-        // Rifle tracers
         ctx.strokeStyle = "#b8ff3b";
         ctx.lineWidth = 2.5;
         for (const b of state.bullets) {
@@ -1057,7 +1085,6 @@
           ctx.stroke();
         }
 
-        // Player missiles
         for (const m of state.missilesList) {
           ctx.save();
           ctx.translate(m.x, m.y);
@@ -1072,7 +1099,6 @@
           ctx.restore();
         }
 
-        // Enemies
         for (const e of state.enemies) {
           ctx.save();
           ctx.translate(e.x, e.y);
@@ -1090,7 +1116,6 @@
           ctx.restore();
         }
 
-        // Enemy projectiles
         for (const ep of state.enemyProjectiles) {
           ctx.fillStyle = ep.kind === "missile" ? "#ff7043" : "#ff3b5c";
           ctx.beginPath();
@@ -1098,10 +1123,8 @@
           ctx.fill();
         }
 
-        // Player jet
         drawPlayerJet(state.player.x, state.player.y, state.player.invuln);
 
-        // Aim reticle for missiles
         if (state.running) {
           ctx.strokeStyle = "rgba(155, 232, 0, 0.55)";
           ctx.lineWidth = 1.2;
@@ -1110,7 +1133,6 @@
           ctx.stroke();
         }
 
-        // Particles
         for (const pt of state.particles) {
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
           ctx.fillStyle = pt.color;
